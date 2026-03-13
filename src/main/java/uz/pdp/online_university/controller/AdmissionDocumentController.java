@@ -26,7 +26,7 @@ public class AdmissionDocumentController {
     private final ApplicantDocumentService documentService;
 
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("isAuthenticated()")
     @Operation(summary = "Upload admission document", description = "Uploads an admission document (PASSPORT, DIPLOMA, CERTIFICATE)")
     public ResponseEntity<DocumentResponse> uploadDocument(
             @AuthenticationPrincipal CustomUserDetails userDetails,
@@ -38,7 +38,7 @@ public class AdmissionDocumentController {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("isAuthenticated()")
     @Operation(summary = "Get user documents", description = "Retrieves a list of documents uploaded by the authenticated user")
     public ResponseEntity<List<DocumentResponse>> getUserDocuments(
             @AuthenticationPrincipal CustomUserDetails principal) {

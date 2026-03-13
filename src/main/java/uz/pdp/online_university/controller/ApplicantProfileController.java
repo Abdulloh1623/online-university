@@ -53,7 +53,7 @@ public class ApplicantProfileController {
     }
 
     @PatchMapping("/{id}/status")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('ACADEMIC_DEPARTMENT') or hasRole('APPLICANT')")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('ACADEMIC_DEPARTMENT')")
     @Operation(summary = "Change applicant status", description = "Updates the status of an applicant. Strict transition rules apply.")
     public ResponseEntity<Void> changeStatus(
             @PathVariable Long id,
