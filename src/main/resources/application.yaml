@@ -2,7 +2,7 @@ spring:
   application:
     name: online-university
   profiles:
-    active: dev
+    active: prod
 
 server:
   port: 8080
@@ -16,11 +16,6 @@ springdoc:
     multipart:
       max-file-size: 5MB
       max-request-size: 10MB
-
-bot:
-  username: SaveMyKeyBot
-  token: 7702260561:AAEn0KGAy1snCAMCAAUiMehCgZ2W1PnthMY
-  group-chat-id: -1003860904151
 
 app:
   storage:
