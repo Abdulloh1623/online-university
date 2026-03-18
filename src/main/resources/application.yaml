@@ -2,10 +2,12 @@ spring:
   application:
     name: online-university
   profiles:
-    active: prod
+    active: dev
 
 server:
   port: 8080
+  servlet:
+    context-path: /
 
 app:
   storage:

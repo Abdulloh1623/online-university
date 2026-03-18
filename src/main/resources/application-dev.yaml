@@ -34,3 +34,8 @@ app:
     expiration-minutes: 5
     resend-cooldown-seconds: 60
     max-attempts: 5
+
+bot:
+  username: SaveMyKeyBot
+  token: 7702260561:AAEn0KGAy1snCAMCAAUiMehCgZ2W1PnthMY
+  group-chat-id: -1003860904151
