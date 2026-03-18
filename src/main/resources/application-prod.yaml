@@ -29,11 +29,6 @@ app:
     expiration-minutes: 5
     resend-cooldown-seconds: 60
     max-attempts: 5
-springdoc:
-  api-docs:
-    enabled: false
-  swagger-ui:
-    enabled: false
 
 file:
   upload-dir: ${FILE_UPLOAD_DIR:/var/uploads}
