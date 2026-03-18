@@ -21,10 +21,13 @@ import uz.pdp.online_university.exception.AuthenticationFailedException;
 import uz.pdp.online_university.exception.DuplicateResourceException;
 import uz.pdp.online_university.exception.InvalidOperationException;
 import uz.pdp.online_university.exception.ResourceNotFoundException;
+import uz.pdp.online_university.repository.ApplicantProfileRepository;
 import uz.pdp.online_university.repository.RoleRepository;
 import uz.pdp.online_university.repository.UserRepository;
 import uz.pdp.online_university.security.CustomUserDetails;
 import uz.pdp.online_university.security.JwtTokenProvider;
+import uz.pdp.online_university.entity.ApplicantProfile;
+import uz.pdp.online_university.enums.ApplicantState;
 
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -36,6 +39,7 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
+    private final ApplicantProfileRepository profileRepository;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtTokenProvider jwtTokenProvider;
@@ -44,6 +48,8 @@ public class AuthService {
     @Transactional
     @Auditable(entityType = "User", action = AuditAction.CREATE, entityIdExpression = "#result")
     public MessageResponse register(RegisterRequest request) {
+
+        validatePasswordStrength(request.getPassword());
 
         if (!request.getPassword().equals(request.getConfirmPassword())) {
             throw new InvalidOperationException("Passwords do not match");
@@ -72,6 +78,13 @@ public class AuthService {
                 .build();
 
         user = userRepository.save(user);
+
+        // Create Applicant Profile
+        ApplicantProfile profile = ApplicantProfile.builder()
+                .user(user)
+                .currentState(ApplicantState.APPLIED)
+                .build();
+        profileRepository.save(profile);
 
         otpService.generateAndSend(user, OtpType.EMAIL_VERIFICATION);
 
@@ -191,7 +204,20 @@ public class AuthService {
         return buildAuthResponse(new CustomUserDetails(user), user);
     }
 
+    private void validatePasswordStrength(String password) {
+        if (password == null || password.length() < 8) {
+            throw new InvalidOperationException("Password must be at least 8 characters long");
+        }
+        if (!password.matches(".*[a-zA-Z].*")) {
+            throw new InvalidOperationException("Password must contain at least one letter");
+        }
+        if (!password.matches(".*\\d.*")) {
+            throw new InvalidOperationException("Password must contain at least one digit");
+        }
+    }
+
     private AuthResponse buildAuthResponse(CustomUserDetails userDetails, User user) {
+
         String accessToken = jwtTokenProvider.generateAccessToken(userDetails, user.getTokenVersion());
         String refreshToken = jwtTokenProvider.generateRefreshToken(user.getId(), user.getTokenVersion());
 

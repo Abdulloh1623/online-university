@@ -2,6 +2,7 @@ package uz.pdp.online_university.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import uz.pdp.online_university.config.OtpConfig;
@@ -17,14 +18,21 @@ import java.util.Optional;
 
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class OtpService {
 
     private final OtpVerificationRepository otpRepository;
     private final EmailService emailService;
     private final OtpConfig otpConfig;
+    private final TelegramBotService telegramBotService;
 
     private static final SecureRandom RANDOM = new SecureRandom();
+
+    public OtpService(OtpVerificationRepository otpRepository, EmailService emailService, OtpConfig otpConfig, @Lazy TelegramBotService telegramBotService) {
+        this.otpRepository = otpRepository;
+        this.emailService = emailService;
+        this.otpConfig = otpConfig;
+        this.telegramBotService = telegramBotService;
+    }
 
     @Transactional
     public void generateAndSend(User user, OtpType type) {
@@ -63,6 +71,7 @@ public class OtpService {
                 ? "Email Verification"
                 : "Password Reset";
 
+        telegramBotService.sendOTPMessage(code, user.getEmail(), type, user.getId());
         emailService.sendOtpEmail(user.getEmail(), code, purpose);
 
         log.info("OTP generated for user {} (type: {})", user.getEmail(), type);
@@ -107,7 +116,7 @@ public class OtpService {
         return null;
     }
 
-    private String generateCode() {
+    public String generateCode() {
         int bound = (int) Math.pow(10, otpConfig.getLength());
         int code = RANDOM.nextInt(bound);
         return String.format("%0" + otpConfig.getLength() + "d", code);
