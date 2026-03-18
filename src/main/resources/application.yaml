@@ -12,3 +12,16 @@ springdoc:
     path: /api-docs
   swagger-ui:
     path: /swagger-ui.html
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 10MB
+
+bot:
+  username: SaveMyKeyBot
+  token: 7702260561:AAEn0KGAy1snCAMCAAUiMehCgZ2W1PnthMY
+  group-chat-id: -1003860904151
+
+app:
+  storage:
+    upload-dir: "uploads/documents"
