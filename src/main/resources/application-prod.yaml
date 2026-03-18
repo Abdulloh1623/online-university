@@ -19,12 +19,16 @@ spring:
           auth: true
           starttls:
             enable: true
-
-jwt:
-  secret: ${JWT_SECRET}
-  expiration: ${JWT_EXPIRATION:86400000}
-  refresh-expiration: ${JWT_REFRESH_EXPIRATION:604800000}
-
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    access-token-expiration: ${JWT_EXPIRATION:86400000} # 1h
+    refresh-token-expiration: ${JWT_REFRESH_EXPIRATION:604800000} # 7d
+  otp:
+    length: 6
+    expiration-minutes: 5
+    resend-cooldown-seconds: 60
+    max-attempts: 5
 springdoc:
   api-docs:
     enabled: false
