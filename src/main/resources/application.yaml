@@ -7,12 +7,6 @@ spring:
 server:
   port: 8080
 
-springdoc:
-  api-docs:
-    path: /api-docs
-  swagger-ui:
-    path: /swagger-ui.html
-
 app:
   storage:
     upload-dir: "uploads/documents"
