@@ -8,6 +8,7 @@ import uz.pdp.online_university.entity.User;
 import uz.pdp.online_university.enums.AccessState;
 import uz.pdp.online_university.enums.UserStatus;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
@@ -20,6 +21,8 @@ public class CustomUserDetails implements UserDetails {
     private final String password;
     private final UserStatus status;
     private final AccessState accessState;
+    private final Instant accessExpiry;
+    private final String accessScope;
     private final Collection<? extends GrantedAuthority> authorities;
 
     public CustomUserDetails(User user) {
@@ -28,6 +31,8 @@ public class CustomUserDetails implements UserDetails {
         this.password = user.getPassword();
         this.status = user.getStatus();
         this.accessState = user.getAccessState();
+        this.accessExpiry = user.getAccessExpiry();
+        this.accessScope = user.getAccessScope();
         this.authorities = buildAuthorities(user);
     }
 
@@ -59,8 +64,13 @@ public class CustomUserDetails implements UserDetails {
 
     @Override
     public boolean isAccountNonLocked() {
-        return accessState == AccessState.ACTIVE
-                || accessState == AccessState.TEMPORARY_OVERRIDE;
+        if (accessState == AccessState.ACTIVE) {
+            return true;
+        }
+        if (accessState == AccessState.TEMPORARY_OVERRIDE) {
+            return accessExpiry != null && accessExpiry.isAfter(Instant.now());
+        }
+        return false;
     }
 
     @Override

@@ -8,6 +8,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import uz.pdp.online_university.dto.request.*;
+import uz.pdp.online_university.dto.request.UpdateUserRoleRequest;
 import uz.pdp.online_university.dto.response.MessageResponse;
 import uz.pdp.online_university.dto.response.PagedResponse;
 import uz.pdp.online_university.dto.response.RoleResponse;
@@ -74,6 +75,29 @@ public class UserService {
     @Transactional(readOnly = true)
     public UserDetailResponse getUserById(Long userId) {
         User user = findUserOrThrow(userId);
+        return mapToDetailResponse(user);
+    }
+
+    @Transactional
+    public UserDetailResponse updateUserRole(Long userId, UpdateUserRoleRequest request) {
+
+        User user = findUserOrThrow(userId);
+        RoleName newRoleName = request.getRole();
+
+        Set<String> oldRoleNames = user.getRoles().stream()
+                .map(r -> r.getName().name())
+                .collect(Collectors.toSet());
+
+        Role role = roleRepository.findByName(newRoleName)
+                .orElseThrow(() -> new ResourceNotFoundException("Role", "name", newRoleName));
+
+        user.setRoles(new HashSet<>(Set.of(role)));
+        user.incrementTokenVersion();
+        user = userRepository.save(user);
+
+        log.info("Admin updated role for user {} ({}): {} → {}",
+                user.getEmail(), user.getId(), oldRoleNames, newRoleName);
+
         return mapToDetailResponse(user);
     }
 

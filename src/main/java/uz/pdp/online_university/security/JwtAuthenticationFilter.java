@@ -12,7 +12,6 @@ import org.springframework.http.MediaType;
 import org.springframework.lang.NonNull;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -60,11 +59,18 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     return;
                 }
 
-                UserDetails userDetails = new CustomUserDetails(user);
+                CustomUserDetails userDetails = new CustomUserDetails(user);
 
-                if (!userDetails.isEnabled() || !userDetails.isAccountNonLocked()) {
+                if (!userDetails.isEnabled()) {
                     writeErrorResponse(response, HttpStatus.FORBIDDEN,
-                            "Account is disabled or locked");
+                            "Account is disabled");
+                    return;
+                }
+
+                if (!userDetails.isAccountNonLocked()) {
+                    String state = userDetails.getAccessState().name();
+                    writeErrorResponse(response, HttpStatus.FORBIDDEN,
+                            "Account is locked. Access state: " + state);
                     return;
                 }
 

@@ -10,9 +10,12 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import uz.pdp.online_university.dto.request.*;
+import uz.pdp.online_university.dto.request.UpdateUserRoleRequest;
 import uz.pdp.online_university.dto.response.*;
 import uz.pdp.online_university.enums.RoleName;
 import uz.pdp.online_university.enums.UserStatus;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import uz.pdp.online_university.service.RbacService;
 import uz.pdp.online_university.service.UserService;
 
@@ -100,6 +103,17 @@ public class AdminController {
             @Valid @RequestBody UpdateUserRolesRequest request) {
 
         return ResponseEntity.ok(userService.updateUserRoles(userId, request));
+    }
+
+    @PatchMapping("/users/{userId}/role")
+    @PreAuthorize("hasAuthority('user.role.assign')")
+    @Operation(summary = "Update single user role", description = "Replaces all current user roles with a single new role. Useful for transitions like Applicant to Student.")
+    @ApiResponse(responseCode = "200", description = "User role successfully updated")
+    public ResponseEntity<UserDetailResponse> updateUserRole(
+            @PathVariable Long userId,
+            @Valid @RequestBody UpdateUserRoleRequest request) {
+
+        return ResponseEntity.ok(userService.updateUserRole(userId, request));
     }
 
     @PatchMapping("/users/{userId}/status")
