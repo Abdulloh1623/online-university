@@ -5,6 +5,7 @@ import lombok.*;
 import uz.pdp.online_university.enums.AccessState;
 import uz.pdp.online_university.enums.UserStatus;
 
+import java.time.Instant;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -52,6 +53,18 @@ public class User extends BaseEntity {
     @Column(name = "access_state", nullable = false, length = 30)
     @Builder.Default
     private AccessState accessState = AccessState.ACTIVE;
+
+    @Column(name = "access_reason_code")
+    private String accessReasonCode;
+
+    @Column(name = "access_expiry")
+    private Instant accessExpiry;
+
+    @Column(name = "access_scope")
+    private String accessScope;
+
+    @Column(name = "access_updated_by")
+    private Long accessUpdatedBy;
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(

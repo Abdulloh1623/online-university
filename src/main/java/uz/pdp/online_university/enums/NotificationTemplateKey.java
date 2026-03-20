@@ -23,5 +23,14 @@ public enum NotificationTemplateKey {
     DEBT_UNBLOCKED,
 
     /** AQAD committee has made a review decision. */
-    AQAD_REVIEW_DECISION
+    AQAD_REVIEW_DECISION,
+
+    /** Admission document has been approved. */
+    DOC_APPROVED,
+
+    /** Admission document has been rejected. */
+    DOC_REJECTED,
+
+    /** Exam slot has been booked by applicant. */
+    EXAM_BOOKED
 }

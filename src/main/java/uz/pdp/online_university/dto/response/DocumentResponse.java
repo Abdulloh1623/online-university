@@ -15,6 +15,8 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 public class DocumentResponse {
     private Long id;
+    private Long userId;
+    private String fullName;
     private DocumentType type;
     private DocumentStatus status;
     private LocalDateTime uploadedAt;
