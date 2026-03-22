@@ -4,9 +4,11 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import uz.pdp.online_university.dto.request.NotifyRequest;
 import uz.pdp.online_university.entity.ApplicantProfile;
 import uz.pdp.online_university.entity.ApplicantStatusHistory;
 import uz.pdp.online_university.enums.ApplicantState;
+import uz.pdp.online_university.enums.NotificationTemplateKey;
 import uz.pdp.online_university.exception.ResourceNotFoundException;
 import uz.pdp.online_university.repository.ApplicantProfileRepository;
 import uz.pdp.online_university.repository.ApplicantStatusHistoryRepository;
@@ -23,6 +25,7 @@ public class ApplicantProfileService {
 
     private final ApplicantProfileRepository profileRepository;
     private final ApplicantStatusHistoryRepository historyRepository;
+    private final NotificationService notificationService;
 
     private static final Map<ApplicantState, Set<ApplicantState>> VALID_TRANSITIONS = new EnumMap<>(ApplicantState.class);
 
@@ -62,7 +65,39 @@ public class ApplicantProfileService {
                 .build();
         historyRepository.save(history);
 
+        sendStateChangeNotification(profile, newState);
+
         log.info("Applicant profile {} changed status from {} to {} by user {}", profileId, oldState, newState, changedBy);
+    }
+
+    private void sendStateChangeNotification(ApplicantProfile profile, ApplicantState newState) {
+        NotificationTemplateKey templateKey = switch (newState) {
+            case ENROLLED -> NotificationTemplateKey.ENROLLED_WELCOME;
+            case UNDER_REVIEW -> NotificationTemplateKey.EXAM_COMPLETED;
+            case PASSED, FAILED -> NotificationTemplateKey.ADMISSION_STATUS_UPDATE;
+            default -> null;
+        };
+
+        if (templateKey != null) {
+            notificationService.send(NotifyRequest.builder()
+                    .userId(profile.getUser().getId())
+                    .templateKey(templateKey)
+                    .variables(Map.of(
+                            "status", newState.name(),
+                            "message", getStatusMessage(newState)
+                    ))
+                    .build());
+        }
+    }
+
+    private String getStatusMessage(ApplicantState state) {
+        return switch (state) {
+            case ENROLLED -> "Welcome to the university!";
+            case UNDER_REVIEW -> "Your exam is under review. Please wait for the final decision.";
+            case PASSED -> "Congratulations! You have passed the entrance exam.";
+            case FAILED -> "We regret to inform you that you did not pass the entrance exam.";
+            default -> "";
+        };
     }
 
     private void validateTransition(ApplicantState oldState, ApplicantState newState) {

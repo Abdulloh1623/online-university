@@ -24,6 +24,9 @@ import uz.pdp.online_university.exception.InvalidOperationException;
 import uz.pdp.online_university.exception.ResourceNotFoundException;
 import uz.pdp.online_university.repository.RoleRepository;
 import uz.pdp.online_university.repository.UserRepository;
+import uz.pdp.online_university.security.CurrentUser;
+import uz.pdp.online_university.security.CustomUserDetails;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -242,6 +245,22 @@ public class UserService {
     }
 
     // ---- Helper Methods ----
+
+    public CurrentUser getCurrentUser() {
+        CustomUserDetails userDetails = (CustomUserDetails) SecurityContextHolder
+                .getContext().getAuthentication().getPrincipal();
+        return new CurrentUser(userDetails);
+    }
+
+    public User getCurrentUserEntity() {
+        CustomUserDetails userDetails = (CustomUserDetails) SecurityContextHolder
+                .getContext().getAuthentication().getPrincipal();
+        return findUserOrThrow(userDetails.getId());
+    }
+
+    public User findById(Long userId) {
+        return findUserOrThrow(userId);
+    }
 
     private User findUserOrThrow(Long userId) {
         return userRepository.findById(userId)

@@ -33,5 +33,19 @@ public enum PolicyKey {
      * Value type: integer (days).
      * Default: 365
      */
-    DATA_RETENTION_DAYS
+    DATA_RETENTION_DAYS,
+
+    /**
+     * Minimum score required to pass an exam.
+     * Value type: integer (0-100).
+     * Default: 70
+     */
+    EXAM_PASS_THRESHOLD,
+
+    /**
+     * Number of days allowed for appealing an exam decision.
+     * Value type: integer (days).
+     * Default: 7
+     */
+    APPEAL_WINDOW_DAYS
 }

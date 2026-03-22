@@ -100,6 +100,18 @@ public class NotificationService {
         return NotificationResponse.from(notification);
     }
 
+    /**
+     * Convenience method for internal services to send notifications.
+     */
+    @Transactional
+    public void sendNotification(uz.pdp.online_university.entity.User user, uz.pdp.online_university.enums.NotificationTemplateKey templateKey, Map<String, String> variables) {
+        send(NotifyRequest.builder()
+                .userId(user.getId())
+                .templateKey(templateKey)
+                .variables(variables)
+                .build());
+    }
+
     // -------------------------------------------------------------------------
     // Read
     // -------------------------------------------------------------------------
