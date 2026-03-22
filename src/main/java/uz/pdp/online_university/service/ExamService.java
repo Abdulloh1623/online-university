@@ -19,7 +19,6 @@ import uz.pdp.online_university.exception.ResourceNotFoundException;
 import uz.pdp.online_university.repository.ApplicantProfileRepository;
 import uz.pdp.online_university.repository.ExamSessionRepository;
 import uz.pdp.online_university.repository.ExamSlotRepository;
-import uz.pdp.online_university.repository.UserRepository;
 
 import java.time.LocalDateTime;
 import java.util.Map;

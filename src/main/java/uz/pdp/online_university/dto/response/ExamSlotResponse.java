@@ -14,5 +14,6 @@ import java.time.LocalDateTime;
 public class ExamSlotResponse {
     private Long id;
     private LocalDateTime dateTime;
+    private Integer totalCapacity;
     private Integer remainingCapacity;
 }

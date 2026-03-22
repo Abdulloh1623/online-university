@@ -146,6 +146,8 @@ public class PolicyService {
             case EXAM_ELIGIBILITY_MIN_ATTENDANCE -> "75";
             case EXAM_ELIGIBILITY_REQUIRE_NO_DEBT -> "true";
             case DATA_RETENTION_DAYS -> "365";
+            case EXAM_PASS_THRESHOLD -> "70";
+            case APPEAL_WINDOW_DAYS -> "7";
         };
     }
 }

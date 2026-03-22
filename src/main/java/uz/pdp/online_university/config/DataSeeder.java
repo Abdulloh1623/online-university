@@ -24,8 +24,10 @@ import uz.pdp.online_university.repository.UserRepository;
 
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Component
@@ -121,52 +123,64 @@ public class DataSeeder implements CommandLineRunner {
     }
 
     private void seedNotificationTemplates() {
-        seedTemplate(
-                NotificationTemplateKey.ADMISSION_STATUS_UPDATE,
-                "Admission Status Update",
-                "Your admission application status has been updated to: {{status}}. {{message}}",
-                "[\"status\",\"message\"]");
-        seedTemplate(
-                NotificationTemplateKey.EXAM_SCHEDULED,
-                "Exam Scheduled: {{examName}}",
-                "Your exam {{examName}} has been scheduled for {{date}} at {{time}}. Location: {{location}}.",
-                "[\"examName\",\"date\",\"time\",\"location\"]");
-        seedTemplate(
-                NotificationTemplateKey.EXAM_RESULT_PUBLISHED,
-                "Exam Results: {{examName}}",
-                "Results for {{examName}} are now available. Your grade: {{grade}}.",
-                "[\"examName\",\"grade\"]");
-        seedTemplate(
-                NotificationTemplateKey.DEBT_BLOCKED,
-                "Account Blocked: Outstanding Debt",
-                "Your account has been blocked due to an outstanding debt of {{amount}}. Please contact the finance department.",
-                "[\"amount\"]");
-        seedTemplate(
-                NotificationTemplateKey.DEBT_UNBLOCKED,
-                "Account Unblocked",
-                "Your account has been unblocked. Your debt of {{amount}} has been cleared.",
-                "[\"amount\"]");
-        seedTemplate(
-                NotificationTemplateKey.AQAD_REVIEW_DECISION,
-                "AQAD Review Decision",
-                "The AQAD committee has made a decision regarding your submission: {{decision}}. {{remarks}}",
-                "[\"decision\",\"remarks\"]");
+        seedTemplate(NotificationTemplateKey.ADMISSION_STATUS_UPDATE, "Admission Status Update",
+                "Your admission application status has been updated to: {{status}}. {{message}}", NotificationChannel.IN_APP, List.of("status", "message"));
+        
+        seedTemplate(NotificationTemplateKey.EXAM_SCHEDULED, "Exam Scheduled: {{examName}}",
+                "Your exam {{examName}} has been scheduled for {{date}} at {{time}}. Location: {{location}}.", NotificationChannel.IN_APP, List.of("examName", "date", "time", "location"));
+        
+        seedTemplate(NotificationTemplateKey.EXAM_RESULT_PUBLISHED, "Exam Results: {{examName}}",
+                "Results for {{examName}} are now available. Your grade: {{grade}}.", NotificationChannel.IN_APP, List.of("examName", "grade"));
+        
+        seedTemplate(NotificationTemplateKey.DEBT_BLOCKED, "Account Blocked: Outstanding Debt",
+                "Your account has been blocked due to an outstanding debt of {{amount}}. Please contact the finance department.", NotificationChannel.IN_APP, List.of("amount"));
+        
+        seedTemplate(NotificationTemplateKey.DEBT_UNBLOCKED, "Account Unblocked",
+                "Your account has been unblocked. Your debt of {{amount}} has been cleared.", NotificationChannel.IN_APP, List.of("amount"));
+        
+        seedTemplate(NotificationTemplateKey.AQAD_REVIEW_DECISION, "AQAD Review Decision",
+                "The AQAD committee has made a decision regarding your submission: {{decision}}. {{remarks}}", NotificationChannel.IN_APP, List.of("decision", "remarks"));
+        
+        seedTemplate(NotificationTemplateKey.DOC_APPROVED, "Document Approved: {{docType}}",
+                "Your {{docType}} document has been approved by the admission office.", NotificationChannel.IN_APP, List.of("docType"));
+        
+        seedTemplate(NotificationTemplateKey.DOC_REJECTED, "Document Rejected: {{docType}}",
+                "Your {{docType}} document was rejected. Reason: {{feedback}}. Please re-upload a valid document.", NotificationChannel.IN_APP, List.of("docType", "feedback"));
+        
+        seedTemplate(NotificationTemplateKey.EXAM_BOOKED, "Exam Registered",
+                "You have successfully booked your entrance exam for {{dateTime}}. Good luck!", NotificationChannel.IN_APP, List.of("dateTime"));
+
+        seedTemplate(NotificationTemplateKey.EXAM_COMPLETED, "Exam Completed: {{status}}",
+                "Your entrance exam is completed. Current status: {{status}}. Please wait for the final decision.", NotificationChannel.IN_APP, List.of("status"));
+
+        seedTemplate(NotificationTemplateKey.ENROLLED_WELCOME, "Welcome to PDP Online University!",
+                "Welcome {{fullName}}! You have been successfully enrolled in the {{programName}} program.", NotificationChannel.EMAIL, List.of("fullName", "programName"));
+
+        seedTemplate(NotificationTemplateKey.APPEAL_SUBMITTED, "Appeal Submitted: {{examType}}",
+                "Your appeal for the {{examType}} exam (Session: {{sessionId}}) has been received and is under review.", NotificationChannel.IN_APP, List.of("examType", "sessionId"));
+
+        seedTemplate(NotificationTemplateKey.APPEAL_DECISION, "Appeal Decision: {{status}}",
+                "A decision has been made on your appeal for {{examType}}. Status: {{status}}. Reason: {{reason}}", NotificationChannel.IN_APP, List.of("examType", "status", "reason"));
     }
 
-    private void seedTemplate(NotificationTemplateKey key, String subject, String body, String variablesJson) {
+    private void seedTemplate(NotificationTemplateKey key, String subject, String body, NotificationChannel channel, List<String> variables) {
+        String variablesJson = variables == null ? "[]" : variables.stream()
+                .map(v -> "\"" + v + "\"")
+                .collect(Collectors.joining(",", "[", "]"));
+
         boolean exists = notificationTemplateRepository
-                .findByTemplateKeyAndChannelAndActiveTrue(key, NotificationChannel.IN_APP)
+                .findByTemplateKeyAndChannelAndActiveTrue(key, channel)
                 .isPresent();
         if (!exists) {
             notificationTemplateService.save(NotificationTemplate.builder()
                     .templateKey(key)
-                    .channel(NotificationChannel.IN_APP)
+                    .channel(channel)
                     .subject(subject)
                     .body(body)
                     .variablesJson(variablesJson)
                     .active(true)
                     .build());
-            log.info("Seeded notification template: {} / {}", key, NotificationChannel.IN_APP);
+            log.info("Seeded notification template: {} / {}", key, channel);
         }
     }
 

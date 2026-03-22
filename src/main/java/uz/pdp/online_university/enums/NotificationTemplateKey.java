@@ -32,5 +32,17 @@ public enum NotificationTemplateKey {
     DOC_REJECTED,
 
     /** Exam slot has been booked by applicant. */
-    EXAM_BOOKED
+    EXAM_BOOKED,
+
+    /** Exam completed and waiting for manual decision (e.g., suspicious activity). */
+    EXAM_COMPLETED,
+
+    /** Applicant has been officially enrolled as a student. */
+    ENROLLED_WELCOME,
+
+    /** Student has submitted an exam appeal. */
+    APPEAL_SUBMITTED,
+
+    /** A decision has been made on an exam appeal. */
+    APPEAL_DECISION
 }
