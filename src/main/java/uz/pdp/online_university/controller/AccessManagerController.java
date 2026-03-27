@@ -11,6 +11,8 @@ import uz.pdp.online_university.service.AccessManagerService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import uz.pdp.online_university.annotation.Auditable;
+import uz.pdp.online_university.enums.AuditAction;
 
 @RestController
 @RequestMapping("/api")
@@ -22,6 +24,7 @@ public class AccessManagerController {
 
     @PostMapping("/admin/users/{id}/suspend")
     @PreAuthorize("hasRole('ADMIN')")
+    @Auditable(entityType = "User", action = AuditAction.STATE_CHANGE, entityIdExpression = "#id")
     @Operation(summary = "Suspend user by Admin", description = "Sets user state to SUSPENDED_BY_ADMIN. Requires Admin role.")
     @ApiResponse(responseCode = "200", description = "User successfully suspended")
     public ResponseEntity<MessageResponse> suspendByAdmin(
@@ -34,6 +37,7 @@ public class AccessManagerController {
 
     @PostMapping("/finance/users/{id}/block-debt")
     @PreAuthorize("hasRole('FINANCE')")
+    @Auditable(entityType = "User", action = AuditAction.STATE_CHANGE, entityIdExpression = "#id")
     @Operation(summary = "Block user by Debt", description = "Sets user state to BLOCKED_BY_DEBT. Requires Finance role.")
     @ApiResponse(responseCode = "200", description = "User successfully blocked due to debt")
     public ResponseEntity<MessageResponse> blockByDebt(
@@ -46,6 +50,7 @@ public class AccessManagerController {
 
     @PostMapping("/academic/users/{id}/override")
     @PreAuthorize("hasRole('ACADEMIC_DEPARTMENT')")
+    @Auditable(entityType = "User", action = AuditAction.STATE_CHANGE, entityIdExpression = "#id")
     @Operation(summary = "Override user access", description = "Temporarily restores access for a blocked user. Requires Academic Department role.")
     @ApiResponse(responseCode = "200", description = "Access override successfully applied")
     public ResponseEntity<MessageResponse> overrideAccess(
@@ -58,6 +63,7 @@ public class AccessManagerController {
 
     @PostMapping("/security/users/{id}/block-fraud")
     @PreAuthorize("hasRole('ADMIN') or hasRole('IT_OPERATIONS')")
+    @Auditable(entityType = "User", action = AuditAction.STATE_CHANGE, entityIdExpression = "#id")
     @Operation(summary = "Block user by Fraud", description = "Sets user state to BLOCKED_BY_FRAUD. Requires Admin or IT Operations role.")
     @ApiResponse(responseCode = "200", description = "User successfully blocked due to fraud")
     public ResponseEntity<MessageResponse> blockByFraud(
@@ -70,6 +76,7 @@ public class AccessManagerController {
 
     @PostMapping("/admin/users/{id}/activate")
     @PreAuthorize("hasRole('ADMIN')")
+    @Auditable(entityType = "User", action = AuditAction.STATE_CHANGE, entityIdExpression = "#id")
     @Operation(summary = "Restore user access", description = "Sets user state back to ACTIVE. Requires Admin role.")
     @ApiResponse(responseCode = "200", description = "User access successfully restored to Active")
     public ResponseEntity<MessageResponse> activate(

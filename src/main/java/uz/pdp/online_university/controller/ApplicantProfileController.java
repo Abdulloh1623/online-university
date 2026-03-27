@@ -14,6 +14,8 @@ import uz.pdp.online_university.enums.ApplicantState;
 import uz.pdp.online_university.repository.ApplicantStatusHistoryRepository;
 import uz.pdp.online_university.security.CustomUserDetails;
 import uz.pdp.online_university.service.ApplicantProfileService;
+import uz.pdp.online_university.annotation.Auditable;
+import uz.pdp.online_university.enums.AuditAction;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -54,6 +56,7 @@ public class ApplicantProfileController {
 
     @PatchMapping("/{id}/status")
     @PreAuthorize("hasRole('ADMIN') or hasRole('ACADEMIC_DEPARTMENT')")
+    @Auditable(entityType = "ApplicantProfile", action = AuditAction.STATE_CHANGE, entityIdExpression = "#id")
     @Operation(summary = "Change applicant status", description = "Updates the status of an applicant. Strict transition rules apply.")
     public ResponseEntity<Void> changeStatus(
             @PathVariable Long id,

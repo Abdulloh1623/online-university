@@ -12,6 +12,8 @@ import uz.pdp.online_university.dto.request.CreateExamSessionRequest;
 import uz.pdp.online_university.dto.request.UpdateExamSessionStatusRequest;
 import uz.pdp.online_university.dto.response.ExamSessionResponse;
 import uz.pdp.online_university.service.ExamSessionService;
+import uz.pdp.online_university.annotation.Auditable;
+import uz.pdp.online_university.enums.AuditAction;
 
 import java.util.List;
 import java.util.UUID;
@@ -26,6 +28,7 @@ public class ExamSessionController {
 
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'ACADEMIC_DEPARTMENT', 'TEACHER')")
+    @Auditable(entityType = "ExamSession", action = AuditAction.CREATE, entityIdExpression = "#result.id")
     @Operation(summary = "Create a new exam session", description = "Creates a scheduled exam session for a student. Only accessible by Admin, Academic Dept, or Teacher.")
     public ResponseEntity<ExamSessionResponse> createSession(@Valid @RequestBody CreateExamSessionRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(examSessionService.createSession(request));
@@ -40,6 +43,7 @@ public class ExamSessionController {
 
     @PutMapping("/{id}/status")
     @PreAuthorize("hasAnyRole('ADMIN', 'ACADEMIC_DEPARTMENT', 'TEACHER')")
+    @Auditable(entityType = "ExamSession", action = AuditAction.STATE_CHANGE, entityIdExpression = "#id")
     @Operation(summary = "Update exam session status", description = "Updates the status of an exam session (e.g., to GRADED or INVALIDATED). Triggers result processing if status is GRADED.")
     public ResponseEntity<ExamSessionResponse> updateStatus(
             @PathVariable UUID id,
@@ -49,6 +53,7 @@ public class ExamSessionController {
 
     @PostMapping("/{id}/start")
     @PreAuthorize("hasRole('STUDENT')")
+    @Auditable(entityType = "ExamSession", action = AuditAction.STATE_CHANGE, entityIdExpression = "#id")
     @Operation(summary = "Start exam session", description = "Allows a student to start their scheduled exam. Transitions status to IN_PROGRESS if eligible.")
     public ResponseEntity<ExamSessionResponse> startSession(@PathVariable UUID id) {
         return ResponseEntity.ok(examSessionService.startSession(id));

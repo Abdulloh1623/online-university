@@ -14,6 +14,8 @@ import uz.pdp.online_university.dto.request.CreateExamSlotRequest;
 import uz.pdp.online_university.dto.request.UpdateExamSlotRequest;
 import uz.pdp.online_university.dto.response.ExamSlotResponse;
 import uz.pdp.online_university.service.ExamSlotService;
+import uz.pdp.online_university.annotation.Auditable;
+import uz.pdp.online_university.enums.AuditAction;
 
 import java.util.List;
 
@@ -28,6 +30,7 @@ public class ExamSlotController {
     @Operation(summary = "Create a new exam slot (Admin/Academic Dept)")
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'ACADEMIC_DEPARTMENT')")
+    @Auditable(entityType = "ExamSlot", action = AuditAction.CREATE, entityIdExpression = "#result.id")
     public ResponseEntity<ExamSlotResponse> createSlot(@Valid @RequestBody CreateExamSlotRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(slotService.createSlot(request));
     }
@@ -48,6 +51,7 @@ public class ExamSlotController {
     @Operation(summary = "Update an exam slot (Admin/Academic Dept)")
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'ACADEMIC_DEPARTMENT')")
+    @Auditable(entityType = "ExamSlot", action = AuditAction.UPDATE, entityIdExpression = "#id")
     public ResponseEntity<ExamSlotResponse> updateSlot(@PathVariable Long id, @Valid @RequestBody UpdateExamSlotRequest request) {
         return ResponseEntity.ok(slotService.updateSlot(id, request));
     }
@@ -55,6 +59,7 @@ public class ExamSlotController {
     @Operation(summary = "Delete an exam slot (Admin/Academic Dept)")
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'ACADEMIC_DEPARTMENT')")
+    @Auditable(entityType = "ExamSlot", action = AuditAction.DELETE, entityIdExpression = "#id")
     public ResponseEntity<Void> deleteSlot(@PathVariable Long id) {
         slotService.deleteSlot(id);
         return ResponseEntity.noContent().build();

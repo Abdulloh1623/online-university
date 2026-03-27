@@ -7,14 +7,12 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import uz.pdp.online_university.annotation.Auditable;
 import uz.pdp.online_university.dto.request.*;
 import uz.pdp.online_university.dto.response.AuthResponse;
 import uz.pdp.online_university.dto.response.MessageResponse;
 import uz.pdp.online_university.dto.response.UserResponse;
 import uz.pdp.online_university.entity.Role;
 import uz.pdp.online_university.entity.User;
-import uz.pdp.online_university.enums.AuditAction;
 import uz.pdp.online_university.enums.OtpType;
 import uz.pdp.online_university.enums.RoleName;
 import uz.pdp.online_university.exception.AuthenticationFailedException;
@@ -46,7 +44,6 @@ public class AuthService {
     private final OtpService otpService;
 
     @Transactional
-    @Auditable(entityType = "User", action = AuditAction.CREATE, entityIdExpression = "#result")
     public MessageResponse register(RegisterRequest request) {
 
         validatePasswordStrength(request.getPassword());
@@ -138,7 +135,6 @@ public class AuthService {
     }
 
     @Transactional
-    @Auditable(entityType = "User", action = AuditAction.LOGIN, entityIdExpression = "#result")
     public AuthResponse login(LoginRequest request) {
         User user = userRepository.findByEmail(request.getEmail().toLowerCase().trim())
                 .orElseThrow(() -> new AuthenticationFailedException("Invalid email or password"));

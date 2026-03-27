@@ -13,6 +13,8 @@ import uz.pdp.online_university.dto.response.PolicyVersionResponse;
 import uz.pdp.online_university.enums.PolicyKey;
 import uz.pdp.online_university.service.PolicyService;
 import uz.pdp.online_university.security.CustomUserDetails;
+import uz.pdp.online_university.annotation.Auditable;
+import uz.pdp.online_university.enums.AuditAction;
 
 import java.util.List;
 
@@ -70,6 +72,7 @@ public class PolicyController {
      * The previous version is NOT modified — it remains in the history.
      */
     @PostMapping("/{key}")
+    @Auditable(entityType = "Policy", action = AuditAction.CREATE, entityIdExpression = "#key.name()")
     @Operation(summary = "Update a policy (creates new version)", description = "Appends a new, immutable version for the given policy key. "
             +
             "The changeReason field is mandatory for audit purposes.")

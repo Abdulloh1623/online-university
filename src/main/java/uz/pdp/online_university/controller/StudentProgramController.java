@@ -11,6 +11,8 @@ import uz.pdp.online_university.dto.request.ChangeProgramRequest;
 import uz.pdp.online_university.dto.response.ProgramResponse;
 import uz.pdp.online_university.service.StudentProgramService;
 import uz.pdp.online_university.service.UserService;
+import uz.pdp.online_university.annotation.Auditable;
+import uz.pdp.online_university.enums.AuditAction;
 
 @RestController
 @RequestMapping("/api/v1")
@@ -32,6 +34,7 @@ public class StudentProgramController {
     @Operation(summary = "Change a student's academic program (Academic Dept)")
     @PutMapping("/academic-dept/student/{studentId}/program")
     @PreAuthorize("hasRole('ACADEMIC_DEPARTMENT')")
+    @Auditable(entityType = "StudentProgram", action = AuditAction.UPDATE, entityIdExpression = "#studentId")
     public ResponseEntity<Void> changeStudentProgram(
             @PathVariable Long studentId,
             @Valid @RequestBody ChangeProgramRequest request) {

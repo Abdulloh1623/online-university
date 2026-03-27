@@ -1,5 +1,6 @@
 package uz.pdp.online_university.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
@@ -16,6 +17,8 @@ import uz.pdp.online_university.enums.RoleName;
 import uz.pdp.online_university.enums.UserStatus;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import uz.pdp.online_university.annotation.Auditable;
+import uz.pdp.online_university.enums.AuditAction;
 import uz.pdp.online_university.service.RbacService;
 import uz.pdp.online_university.service.UserService;
 
@@ -24,6 +27,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/admin")
 @RequiredArgsConstructor
+@Tag(name = "Admin Controller", description = "Endpoints for administrative user and RBAC management, including user creation, role assignments, status updates, and retrieval of RBAC matrices and permissions.")
 public class AdminController {
 
     private final UserService userService;
@@ -31,18 +35,21 @@ public class AdminController {
 
     @GetMapping("/rbac/matrix")
     @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Get RBAC Matrix", description = "Retrieves the Role-Based Access Control matrix containing roles and their assigned permissions.")
     public ResponseEntity<RbacMatrixResponse> getMatrix() {
         return ResponseEntity.ok(rbacService.getMatrix());
     }
 
     @GetMapping("/rbac/roles")
     @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Get All Roles", description = "Retrieves a list of all available roles in the system.")
     public ResponseEntity<List<RoleResponse>> getRoles() {
         return ResponseEntity.ok(rbacService.getAllRoles());
     }
 
     @GetMapping("/rbac/permissions")
     @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Get All Permissions", description = "Retrieves a list of all available permissions, optionally filtered by module.")
     public ResponseEntity<List<PermissionResponse>> getPermissions(
             @RequestParam(required = false) String module) {
 
@@ -54,6 +61,8 @@ public class AdminController {
 
     @PostMapping("/users")
     @PreAuthorize("hasAuthority('user.create')")
+    @Auditable(entityType = "User", action = AuditAction.CREATE, entityIdExpression = "#result.id")
+    @Operation(summary = "Create User", description = "Creates a new user account in the system.")
     public ResponseEntity<UserDetailResponse> createUser(
             @Valid @RequestBody CreateUserRequest request) {
 
@@ -62,6 +71,7 @@ public class AdminController {
 
     @GetMapping("/users/{userId}")
     @PreAuthorize("hasAuthority('user.read')")
+    @Operation(summary = "Get User by ID", description = "Retrieves detailed information of a specific user by their ID.")
     public ResponseEntity<UserDetailResponse> getUser(@PathVariable Long userId) {
 
         return ResponseEntity.ok(userService.getUserById(userId));
@@ -69,6 +79,7 @@ public class AdminController {
 
     @GetMapping("/users")
     @PreAuthorize("hasAuthority('user.read')")
+    @Operation(summary = "Get All Users", description = "Retrieves a paginated list of users with optional filtering and sorting.")
     public ResponseEntity<PagedResponse<UserDetailResponse>> getUsers(
             @RequestParam(required = false) String search,
             @RequestParam(required = false) UserStatus status,
@@ -89,6 +100,8 @@ public class AdminController {
 
     @PutMapping("/users/{userId}")
     @PreAuthorize("hasAuthority('user.update')")
+    @Auditable(entityType = "User", action = AuditAction.UPDATE, entityIdExpression = "#userId")
+    @Operation(summary = "Update User", description = "Updates the information of an existing user.")
     public ResponseEntity<UserDetailResponse> updateUser(
             @PathVariable Long userId,
             @Valid @RequestBody UpdateUserRequest request) {
@@ -98,6 +111,8 @@ public class AdminController {
 
     @PutMapping("/users/{userId}/roles")
     @PreAuthorize("hasAuthority('user.role.assign')")
+    @Auditable(entityType = "User", action = AuditAction.UPDATE, entityIdExpression = "#userId")
+    @Operation(summary = "Assign Multiple Roles to User", description = "Updates and assigns multiple roles to a user.")
     public ResponseEntity<UserDetailResponse> updateUserRoles(
             @PathVariable Long userId,
             @Valid @RequestBody UpdateUserRolesRequest request) {
@@ -107,6 +122,7 @@ public class AdminController {
 
     @PatchMapping("/users/{userId}/role")
     @PreAuthorize("hasAuthority('user.role.assign')")
+    @Auditable(entityType = "User", action = AuditAction.UPDATE, entityIdExpression = "#userId")
     @Operation(summary = "Update single user role", description = "Replaces all current user roles with a single new role. Useful for transitions like Applicant to Student.")
     @ApiResponse(responseCode = "200", description = "User role successfully updated")
     public ResponseEntity<UserDetailResponse> updateUserRole(
@@ -118,6 +134,8 @@ public class AdminController {
 
     @PatchMapping("/users/{userId}/status")
     @PreAuthorize("hasAuthority('user.deactivate')")
+    @Auditable(entityType = "User", action = AuditAction.STATE_CHANGE, entityIdExpression = "#userId")
+    @Operation(summary = "Update User Status", description = "Updates the active status (e.g., ACTIVE, INACTIVE, SUSPENDED) of a user.")
     public ResponseEntity<UserDetailResponse> updateUserStatus(
             @PathVariable Long userId,
             @Valid @RequestBody UpdateUserStatusRequest request) {
@@ -127,6 +145,8 @@ public class AdminController {
 
     @PatchMapping("/users/{userId}/access-state")
     @PreAuthorize("hasAuthority('user.deactivate')")
+    @Auditable(entityType = "User", action = AuditAction.STATE_CHANGE, entityIdExpression = "#userId")
+    @Operation(summary = "Update Access State", description = "Updates the access state and restrictions of a user.")
     public ResponseEntity<UserDetailResponse> updateAccessState(
             @PathVariable Long userId,
             @Valid @RequestBody UpdateAccessStateRequest request) {
@@ -136,6 +156,8 @@ public class AdminController {
 
     @PostMapping("/users/{userId}/terminate-sessions")
     @PreAuthorize("hasAuthority('user.session.terminate')")
+    @Auditable(entityType = "User", action = AuditAction.STATE_CHANGE, entityIdExpression = "#userId")
+    @Operation(summary = "Terminate User Sessions", description = "Terminates all active sessions for a specific user.")
     public ResponseEntity<MessageResponse> terminateSessions(@PathVariable Long userId) {
 
         return ResponseEntity.ok(userService.terminateSessions(userId));

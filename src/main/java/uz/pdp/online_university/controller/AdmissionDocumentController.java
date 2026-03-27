@@ -19,6 +19,8 @@ import uz.pdp.online_university.enums.DocumentStatus;
 import uz.pdp.online_university.enums.DocumentType;
 import uz.pdp.online_university.security.CustomUserDetails;
 import uz.pdp.online_university.service.ApplicantDocumentService;
+import uz.pdp.online_university.annotation.Auditable;
+import uz.pdp.online_university.enums.AuditAction;
 
 import java.util.List;
 
@@ -32,6 +34,7 @@ public class AdmissionDocumentController {
 
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("isAuthenticated()")
+    @Auditable(entityType = "AdmissionDocument", action = AuditAction.CREATE, entityIdExpression = "#result.id")
     @Operation(summary = "Upload admission document", description = "Uploads an admission document (PASSPORT, DIPLOMA, CERTIFICATE)")
     public ResponseEntity<DocumentResponse> uploadDocument(
             @AuthenticationPrincipal CustomUserDetails userDetails,
@@ -54,6 +57,7 @@ public class AdmissionDocumentController {
 
     @PatchMapping("/{documentId}/status")
     @PreAuthorize("hasAnyRole('ADMIN', 'ACADEMIC_DEPARTMENT')")
+    @Auditable(entityType = "AdmissionDocument", action = AuditAction.STATE_CHANGE, entityIdExpression = "#documentId")
     @Operation(summary = "Update admission document status", description = "Allows Admin or Academic Department to approve or reject an applicant's document.")
     public ResponseEntity<DocumentResponse> updateDocumentStatus(
             @PathVariable Long documentId,
