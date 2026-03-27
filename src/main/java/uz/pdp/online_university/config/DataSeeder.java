@@ -49,6 +49,10 @@ public class DataSeeder implements CommandLineRunner {
         Map<String, Permission> permissionMap = seedPermissions();
         seedRolesWithPermissions(permissionMap);
         seedAdminUser();
+        seedDefaultAdminUser();
+        seedDefaultApplicantUser();
+        seedDefaultTeacherUser();
+        seedDefaultStudentUser();
 
         policyService.seedDefaults();
         seedNotificationTemplates();
@@ -209,6 +213,104 @@ public class DataSeeder implements CommandLineRunner {
         log.info("Seeded admin user: {}", adminEmail);
     }
 
+    private void seedDefaultStudentUser() {
+        String studentEmail = "student@gamil.com";
+
+        if (userRepository.existsByEmail(studentEmail)) {
+            log.info("User student already exists, skipping.");
+            return;
+        }
+
+        Role studentRole = roleRepository.findByName(RoleName.STUDENT)
+                .orElseThrow(() -> new RuntimeException("STUDENT role not found. Cannot seed student user."));
+
+        User student = User.builder()
+                .firstName("Student")
+                .lastName("Student")
+                .email(studentEmail)
+                .phone("+998900000001")
+                .password(passwordEncoder.encode("student123"))
+                .emailVerified(true)
+                .roles(Set.of(studentRole))
+                .build();
+
+        userRepository.save(student);
+        log.info("Seeded student user: {}", studentEmail);
+    }
+    private void seedDefaultTeacherUser() {
+        String teacherEmail = "teacher@gamil.com";
+
+        if (userRepository.existsByEmail(teacherEmail)) {
+            log.info("User teacher already exists, skipping.");
+            return;
+        }
+
+        Role teacherRole = roleRepository.findByName(RoleName.TEACHER)
+                .orElseThrow(() -> new RuntimeException("TEACHER role not found. Cannot seed teacher user."));
+
+        User teacher = User.builder()
+                .firstName("Teacher")
+                .lastName("Teacher")
+                .email(teacherEmail)
+                .phone("+998900000002")
+                .password(passwordEncoder.encode("teacher123"))
+                .emailVerified(true)
+                .roles(Set.of(teacherRole))
+                .build();
+
+        userRepository.save(teacher);
+        log.info("Seeded teacher user: {}", teacherEmail);
+    }
+
+    private void seedDefaultApplicantUser() {
+        String applicantEmail = "applicant@gamil.com";
+
+        if (userRepository.existsByEmail(applicantEmail)) {
+            log.info("User applicant already exists, skipping.");
+            return;
+        }
+
+        Role applicantRole = roleRepository.findByName(RoleName.APPLICANT)
+                .orElseThrow(() -> new RuntimeException("APPLICANT role not found. Cannot seed applicant user."));
+
+        User teacher = User.builder()
+                .firstName("Applicant")
+                .lastName("Applicant")
+                .email(applicantEmail)
+                .phone("+998900000003")
+                .password(passwordEncoder.encode("applicant123"))
+                .emailVerified(true)
+                .roles(Set.of(applicantRole))
+                .build();
+
+        userRepository.save(teacher);
+        log.info("Seeded applicant user: {}", applicantEmail);
+    }
+
+    private void seedDefaultAdminUser() {
+        String adminEmail = "admin@gamil.com";
+
+        if (userRepository.existsByEmail(adminEmail)) {
+            log.info("User admin already exists, skipping.");
+            return;
+        }
+
+        Role adminRole = roleRepository.findByName(RoleName.ADMIN)
+                .orElseThrow(() -> new RuntimeException("ADMIN role not found. Cannot seed admin user."));
+
+        User teacher = User.builder()
+                .firstName("Admin")
+                .lastName("Admin")
+                .email(adminEmail)
+                .phone("+998900000004")
+                .password(passwordEncoder.encode("admin123"))
+                .emailVerified(true)
+                .roles(Set.of(adminRole))
+                .build();
+
+        userRepository.save(teacher);
+        log.info("Seeded system admin user: {}", adminEmail);
+    }
     private String getRoleDescription(RoleName roleName) {
         return switch (roleName) {
             case ADMIN -> "System administrator with full access";
