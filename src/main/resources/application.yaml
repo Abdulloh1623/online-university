@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: online-university
+  profiles:
+    active: dev
+
+server:
+  port: ${PORT:8080}
+  servlet:
+    context-path: /
+
+app:
+  storage:
+    upload-dir: "uploads/documents"
