@@ -49,10 +49,10 @@ public class DataSeeder implements CommandLineRunner {
         Map<String, Permission> permissionMap = seedPermissions();
         seedRolesWithPermissions(permissionMap);
         seedAdminUser();
-        seedDefaultAdminUser();
-        seedDefaultApplicantUser();
-        seedDefaultTeacherUser();
-        seedDefaultStudentUser();
+//        seedDefaultAdminUser();
+//        seedDefaultApplicantUser();
+//        seedDefaultTeacherUser();
+//        seedDefaultStudentUser();
 
         policyService.seedDefaults();
         seedNotificationTemplates();
