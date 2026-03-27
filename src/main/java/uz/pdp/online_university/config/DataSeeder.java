@@ -229,7 +229,7 @@ public class DataSeeder implements CommandLineRunner {
                 .lastName("Student")
                 .email(studentEmail)
                 .phone("+998900000001")
-                .password(passwordEncoder.encode("student123"))
+                .password(passwordEncoder.encode("student1234"))
                 .emailVerified(true)
                 .roles(Set.of(studentRole))
                 .build();
@@ -253,7 +253,7 @@ public class DataSeeder implements CommandLineRunner {
                 .lastName("Teacher")
                 .email(teacherEmail)
                 .phone("+998900000002")
-                .password(passwordEncoder.encode("teacher123"))
+                .password(passwordEncoder.encode("teacher1234"))
                 .emailVerified(true)
                 .roles(Set.of(teacherRole))
                 .build();
@@ -278,7 +278,7 @@ public class DataSeeder implements CommandLineRunner {
                 .lastName("Applicant")
                 .email(applicantEmail)
                 .phone("+998900000003")
-                .password(passwordEncoder.encode("applicant123"))
+                .password(passwordEncoder.encode("applicant1234"))
                 .emailVerified(true)
                 .roles(Set.of(applicantRole))
                 .build();
