@@ -11,6 +11,8 @@ import uz.pdp.online_university.dto.request.ReviewAppealRequest;
 import uz.pdp.online_university.dto.request.SubmitAppealRequest;
 import uz.pdp.online_university.dto.response.AppealResponse;
 import uz.pdp.online_university.service.ExamAppealService;
+import uz.pdp.online_university.annotation.Auditable;
+import uz.pdp.online_university.enums.AuditAction;
 
 import java.util.List;
 
@@ -24,6 +26,7 @@ public class ExamAppealController {
 
     @PostMapping
     @PreAuthorize("hasRole('STUDENT')")
+    @Auditable(entityType = "ExamAppeal", action = AuditAction.CREATE, entityIdExpression = "#result.id")
     @Operation(summary = "Submit an exam appeal", description = "Allows a student to appeal a FAILED or INVALIDATED exam result within the allowed window.")
     public ResponseEntity<AppealResponse> submitAppeal(@Valid @RequestBody SubmitAppealRequest request) {
         return ResponseEntity.ok(appealService.submitAppeal(request));
@@ -45,6 +48,7 @@ public class ExamAppealController {
 
     @PutMapping("/{id}/review")
     @PreAuthorize("hasAnyRole('ADMIN', 'ACADEMIC_DEPARTMENT')")
+    @Auditable(entityType = "ExamAppeal", action = AuditAction.STATE_CHANGE, entityIdExpression = "#id")
     @Operation(summary = "Review an exam appeal", description = "Allows staff to approve or reject an appeal with a decision reason.")
     public ResponseEntity<AppealResponse> reviewAppeal(
             @PathVariable Long id,

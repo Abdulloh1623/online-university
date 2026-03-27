@@ -13,6 +13,8 @@ import uz.pdp.online_university.dto.request.SubmitExamResultRequest;
 import uz.pdp.online_university.dto.response.ExamSlotResponse;
 import uz.pdp.online_university.security.CustomUserDetails;
 import uz.pdp.online_university.service.ExamService;
+import uz.pdp.online_university.annotation.Auditable;
+import uz.pdp.online_university.enums.AuditAction;
 
 @RestController
 @RequestMapping("/api/admission/exams")
@@ -31,6 +33,7 @@ public class AdmissionExamController {
 
     @PostMapping("/slots/{slotId}/book")
     @PreAuthorize("hasRole('APPLICANT')")
+    @Auditable(entityType = "ExamSlot", action = AuditAction.STATE_CHANGE, entityIdExpression = "#slotId")
     @Operation(summary = "Book an exam slot", description = "Allows a verified applicant to confirm an exam slot. Updates state to EXAM_SCHEDULED and sends notification.")
     public ResponseEntity<Void> bookSlot(
             @PathVariable Long slotId,
@@ -42,6 +45,7 @@ public class AdmissionExamController {
 
     @PostMapping("/sessions/{sessionId}/results")
     @PreAuthorize("hasAnyRole('ADMIN', 'ACADEMIC_DEPARTMENT')")
+    @Auditable(entityType = "ExamSession", action = AuditAction.STATE_CHANGE, entityIdExpression = "#sessionId")
     @Operation(summary = "Submit exam result", description = "Allows Academic Department or Admin to submit scores and flag suspicious behavior. Updates applicant state and sends notification.")
     public ResponseEntity<Void> submitResult(
             @PathVariable Long sessionId,

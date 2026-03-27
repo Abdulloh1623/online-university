@@ -278,7 +278,11 @@ public class CourseServiceImpl implements CourseService {
             case DRAFT -> target == CourseStatus.IN_REVIEW
                     || target == CourseStatus.ARCHIVED;
             case IN_REVIEW -> target == CourseStatus.APPROVED
-                    || target == CourseStatus.REJECTED;
+                    || target == CourseStatus.REJECTED
+                    || target == CourseStatus.CONDITIONALLY_APPROVED;
+            case CONDITIONALLY_APPROVED -> target == CourseStatus.PUBLISHED
+                    || target == CourseStatus.REAPPROVAL_REQUIRED
+                    || target == CourseStatus.ARCHIVED;
             case APPROVED -> target == CourseStatus.PUBLISHED
                     || target == CourseStatus.ARCHIVED
                     || target == CourseStatus.REAPPROVAL_REQUIRED;

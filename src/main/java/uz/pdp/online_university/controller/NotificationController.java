@@ -15,6 +15,8 @@ import uz.pdp.online_university.dto.request.NotifyRequest;
 import uz.pdp.online_university.dto.response.NotificationResponse;
 import uz.pdp.online_university.service.NotificationService;
 import uz.pdp.online_university.security.CustomUserDetails;
+import uz.pdp.online_university.annotation.Auditable;
+import uz.pdp.online_university.enums.AuditAction;
 
 import java.util.Map;
 
@@ -45,6 +47,7 @@ public class NotificationController {
      */
     @PostMapping("/api/internal/notify")
     @PreAuthorize("hasRole('ADMIN')")
+    @Auditable(entityType = "Notification", action = AuditAction.CREATE, entityIdExpression = "#result.id")
     @Operation(summary = "Send a notification (internal)", description = "Triggers a notification using the specified template, channel and variables. ADMIN only.")
     public ResponseEntity<NotificationResponse> send(
             @Valid @RequestBody NotifyRequest request) {

@@ -4,11 +4,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import uz.pdp.online_university.annotation.Auditable;
 import uz.pdp.online_university.dto.request.PolicyUpdateRequest;
 import uz.pdp.online_university.dto.response.PolicyVersionResponse;
 import uz.pdp.online_university.entity.PolicyVersion;
-import uz.pdp.online_university.enums.AuditAction;
 import uz.pdp.online_university.enums.PolicyKey;
 import uz.pdp.online_university.exception.ResourceNotFoundException;
 import uz.pdp.online_university.policy.PolicyCache;
@@ -80,7 +78,6 @@ public class PolicyService {
      * @return the newly created version record
      */
     @Transactional
-    @Auditable(entityType = "Policy", action = AuditAction.OTHER, entityIdExpression = "#result")
     public PolicyVersionResponse update(PolicyKey key, PolicyUpdateRequest request, Long actorId) {
         int nextVersion = policyVersionRepository.findMaxVersionByPolicyKey(key) + 1;
 
